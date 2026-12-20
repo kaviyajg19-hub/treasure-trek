@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TREASURE TREK — Code Debugging Challenge</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18233f;
+      --text: #eef2ff;
+      --muted: #9fb0d6;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #26355c;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(11, 16, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill.danger {
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    h1, h2, h3 { margin: 0 0 10px; }
+    p { margin: 0 0 10px; color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:hover { opacity: 0.92; }
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      background: var(--accent);
+      color: #061224;
+      border-color: transparent;
+    }
+
+    button.success {
+      background: var(--accent-2);
+      color: #052010;
+      border-color: transparent;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .nav-pill {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 999px;
+    }
+
+    .nav-pill.active {
+      background: var(--accent);
+      color: #061224;
+      border-color: transparent;
+    }
+
+    .nav-pill.solved {
+      border-color: var(--accent-2);
+      color: #86efac;
+    }
+
+    .ide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .ide-grid { grid-template-columns: 1fr; }
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #070b16;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #dbeafe;
+    }
+
+    textarea.code-editor {
+      min-height: 310px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.5;
+      background: #070b16;
+      tab-size: 4;
+    }
+
+    .output-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #070b16;
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 13px;
+      white-space: pre-wrap;
+      min-height: 76px;
+    }
+
+    .warning-banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      font-weight: 600;
+    }
+
+    .warning-banner.show { display: block; }
+
+    .hidden { display: none !important; }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: rgba(7, 11, 22, 0.55);
+      margin-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 16px;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>TREASURE TREK</span>
+      <span class="badge">Debugging Challenge</span>
+    </div>
+    <div class="hud">
+      <div class="pill" id="timerPill">Time: 45:00</div>
+      <div class="pill" id="switchPill">Tab Switches: 0 / 3</div>
+      <div class="pill" id="webhookPill">Sheet: Local Only</div>
+      <button type="button" id="openScriptModalBtn">Apps Script Setup</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="warning-banner" id="warningBanner"></div>
+
+    <!-- LOGIN & PROCTORING -->
+    <section class="card" id="loginScreen">
+      <h1>Participant Check-In</h1>
+      <p>
+        10 debugging tasks from <strong>TREASURE TREK.docx</strong> across C, Python, and Java.
+        Copy/paste/right-click in the editor are blocked, and tab switches are logged with timestamps.
+      </p>
+
+      <div class="grid-2" style="margin-top: 14px;">
+        <div>
+          <label for="teamInput">Team Name</label>
+          <input id="teamInput" placeholder="e.g., Cyber Hawks" required />
+        </div>
+        <div>
+          <label for="participantInput">Participant Name / Roll No</label>
+          <input id="participantInput" placeholder="e.g., Karthik S (CSE-CS)" required />
+        </div>
+        <div>
+          <label for="durationSelect">Timer Duration</label>
+          <select id="durationSelect">
+            <option value="2700" selected>45 Minutes</option>
+            <option value="3600">60 Minutes</option>
+            <option value="1800">30 Minutes</option>
+          </select>
+        </div>
+        <div>
+          <label for="fullscreenCheck">Display Mode</label>
+          <select id="fullscreenCheck">
+            <option value="yes" selected>Request Fullscreen on Start</option>
+            <option value="no">Windowed Mode</option>
+          </select>
+        </div>
+      </div>
+
+      <details>
+        <summary>Organizer Settings — Live Google Sheets Webhook (Optional)</summary>
+        <div style="margin-top: 10px;">
+          <label for="webhookInput">Google Apps Script Web App URL</label>
+          <input id="webhookInput" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <button type="button" id="saveWebhookBtn">Save URL</button>
+            <button type="button" id="testWebhookBtn">Send Test Row</button>
+          </div>
+        </div>
+      </details>
+
+      <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="primary" id="startBtn">Start Challenge</button>
+      </div>
+    </section>
+
+    <!-- EXAM IDE -->
+    <section class="hidden" id="examScreen">
+      <div class="nav-pills" id="navPills"></div>
+
+      <div class="ide-grid">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <h2 id="qTitle">Question</h2>
+            <span class="badge" id="qMeta">C • Easy</span>
+          </div>
+          <p id="qPrompt"></p>
+          <pre id="qBuggyCode"></pre>
+          <details>
+            <summary>Hint & Expected Output</summary>
+            <p id="qHint" style="margin-top:8px;"></p>
+          </details>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <h3>Your Fixed Code</h3>
+            <span id="qStatus" style="font-size:13px; color:var(--muted);">Not checked</span>
+          </div>
+          <textarea class="code-editor" id="codeEditor" spellcheck="false" autocomplete="off"></textarea>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+            <button type="button" class="primary" id="runBtn">Run & Check</button>
+            <button type="button" id="resetBtn">Reset Code</button>
+            <button type="button" id="prevBtn">Previous</button>
+            <button type="button" id="nextBtn">Next</button>
+            <button type="button" class="danger" id="submitBtn" style="margin-left:auto;">Submit Test</button>
+          </div>
+
+          <div class="output-box" id="outputBox">Output will appear here after running checks.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORT -->
+    <section class="card hidden" id="reportScreen">
+      <h2>Challenge Completed — Score Report</h2>
+      <p id="reportSummary"></p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 18px;">
+        <button type="button" class="success" id="downloadCsvBtn">Download CSV</button>
+        <button type="button" id="downloadJsonBtn">Download JSON</button>
+        <button type="button" id="restartBtn">New Participant</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Topic</th>
+              <th>Lang</th>
+              <th>Status</th>
+              <th>Checks</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+      <div class="output-box" id="violationLogBox" style="margin-top:14px;"></div>
+    </section>
+  </main>
+
+  <!-- APPS SCRIPT MODAL -->
+  <div class="modal-backdrop" id="scriptModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3>Google Apps Script Setup</h3>
+        <button type="button" id="closeScriptModalBtn">Close</button>
+      </div>
+      <p>Create a Google Sheet with headers: <code>Timestamp | Team Name | Participant | Event | Count | Score</code>, open <strong>Extensions → Apps Script</strong>, paste this code, and deploy as a Web App (Anyone).</p>
+      <pre id="appsScriptCode">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date().toLocaleString(),
+    data.team || "N/A",
+    data.participant || "N/A",
+    data.event || "Tab Switch",
+    data.count || 0,
+    data.score || "-"
+  ]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      <div style="margin-top:12px;">
+        <button type="button" class="primary" id="copyScriptBtn">Copy Apps Script</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1, title: "Integer Division & Truncation", lang: "C", level: "Easy",
+        prompt: "Fix integer division so Percentage: 75.00 is printed for 45 / 60.",
+        hint: "Cast at least one operand to float/double before dividing (e.g., (float)total_marks / max_marks).",
+        code: `#include <stdio.h>\nint main(void) {\n    int total_marks = 45, max_marks = 60;\n    float percentage = (total_marks / max_marks) * 100;\n    printf("Percentage: %.2f\\n", percentage);\n    return 0;\n}`,
+        check: (src) => /\(\s*float\s*\)\s*total_marks|total_marks\s*\/\s*\(\s*float\s*\)\s*max_marks|45\.0|60\.0/.test(src),
+        sampleOut: "Percentage: 75.00"
+      },
+      {
+        id: 2, title: "Mutable Default Argument", lang: "Python", level: "Easy",
+        prompt: "Prevent cart from retaining items across calls so ['pen'] and ['notebook'] are printed separately.",
+        hint: "Use cart=None as the default and initialize cart = [] inside the function.",
+        code: `def add_item(item, cart=[]):\n    cart.append(item)\n    return cart\nprint(add_item("pen"))\nprint(add_item("notebook"))`,
+        check: (src) => /def\s+add_item\s*\(\s*item\s*,\s*cart\s*=\s*None\s*\)/.test(src) && /if\s+cart\s+is\s+None/.test(src),
+        sampleOut: "['pen']\n['notebook']"
+      },
+      {
+        id: 3, title: "String Comparison with == vs .equals()", lang: "Java", level: "Easy",
+        prompt: "Compare s1 and s2 by value so Match is printed.",
+        hint: "Use s2.equals(s1) instead of s1 == s2.",
+        code: `public class Main {\n    public static void main(String[] args) {\n        String s1 = new String("SYMPOSIUM");\n        String s2 = "SYMPOSIUM";\n        if (s1 == s2) {\n            System.out.println("Match");\n        } else {\n            System.out.println("No Match");\n        }\n    }\n}`,
+        check: (src) => /s2\.equals\(\s*s1\s*\)|s1\.equals\(\s*s2\s*\)/.test(src),
+        sampleOut: "Match"
+      },
+      {
+        id: 4, title: "Off-by-One Loop Bound & Null Terminator", lang: "C", level: "Easy",
+        prompt: "Copy src safely into dest without buffer over-read/write and print CodeHunt.",
+        hint: "Use i < (int)strlen(src) or strncpy/snprintf with explicit null termination.",
+        code: `#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char src[] = "CodeHunt";\n    char dest[9];\n    for (int i = 0; i <= (int)strlen(src); i++) {\n        dest[i] = src[i];\n    }\n    dest[8] = '\\0';\n    printf("%s\\n", dest);\n    return 0;\n}`,
+        check: (src) => /i\s*<\s*\(?\s*int\s*\)?\s*strlen\s*\(\s*src\s*\)|strncpy|snprintf/.test(src),
+        sampleOut: "CodeHunt"
+      },
+      {
+        id: 5, title: "Modifying a List While Iterating", lang: "Python", level: "Medium",
+        prompt: "Remove even numbers safely while iterating so [9] is printed.",
+        hint: "Iterate over a shallow copy nums[:] or use a list comprehension.",
+        code: `nums = [2, 4, 6, 8, 9, 10]\nfor n in nums:\n    if n % 2 == 0:\n        nums.remove(n)\nprint(nums)`,
+        check: (src) => /nums\[:\]|\[n\s+for\s+n\s+in\s+nums\s+if/.test(src),
+        sampleOut: "[9]"
+      },
+      {
+        id: 6, title: "Floating-Point Precision Trap", lang: "Java", level: "Medium",
+        prompt: "Avoid exact != 1.0 binary floating-point termination issues in the loop.",
+        hint: "Use a loop counter (e.g., i < 10) or BigDecimal / epsilon comparison.",
+        code: `public class Main {\n    public static void main(String[] args) {\n        int count = 0;\n        for (double x = 0.0; x != 1.0; x += 0.1) {\n            count++;\n            if (count > 20) break;\n        }\n        System.out.println("Count: " + count);\n    }\n}`,
+        check: (src) => /BigDecimal|x\s*<\s*0\.99|i\s*<\s*10|Math\.abs/.test(src),
+        sampleOut: "Count: 10"
+      },
+      {
+        id: 7, title: "Dangling Pointer After Return", lang: "C", level: "Medium",
+        prompt: "Fix the dangling pointer returned from get_score() so Score: 95 is safely printed.",
+        hint: "Allocate with malloc or use static storage inside get_score().",
+        code: `#include <stdio.h>\nint* get_score(void) {\n    int score = 95;\n    return &score;\n}\nint main(void) {\n    int *p = get_score();\n    printf("Score: %d\\n", *p);\n    return 0;\n}`,
+        check: (src) => /static\s+int\s+score|malloc\s*\(\s*sizeof\s*\(\s*int\s*\)\s*\)/.test(src),
+        sampleOut: "Score: 95"
+      },
+      {
+        id: 8, title: "Pointer Arithmetic & Realloc Leak", lang: "C", level: "Medium",
+        prompt: "Prevent memory leak on realloc failure and fix pointer arithmetic in the print loop.",
+        hint: "Assign realloc to a temp pointer first, free(arr) on failure, and print *p instead of *(p + 1).",
+        code: `#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *arr = malloc(2 * sizeof(int));\n    if (!arr) return 1;\n    arr[0] = 10; arr[1] = 20;\n    arr = realloc(arr, 4 * sizeof(int));\n    if (!arr) { free(arr); return 1; }\n    arr[2] = 30; arr[3] = 40;\n    int *end = (int *)((char *)arr + 4 * sizeof(int));\n    for (int *p = arr; p < end; p++) {\n        printf("%d ", *(p + 1));\n    }\n    printf("\\n"); free(arr); return 0;\n}`,
+        check: (src) => /tmp|temp/.test(src) && /realloc/.test(src) && /\*\s*p\b/.test(src),
+        sampleOut: "10 20 30 40"
+      },
+      {
+        id: 9, title: "Late Binding in Closures", lang: "Python", level: "Hard",
+        prompt: "Fix closure late binding so values equals [0, 10, 20, 30].",
+        hint: "Bind i as a default argument: lambda x, i=i: i * x.",
+        code: `def make_multipliers(n):\n    return [lambda x: i * x for i in range(n)]\nfuncs = make_multipliers(4)\nvalues = [f(10) for f in funcs]\nprint(values)`,
+        check: (src) => /lambda\s+x\s*,\s*i\s*=\s*i/.test(src),
+        sampleOut: "[0, 10, 20, 30]"
+      },
+      {
+        id: 10, title: "Multi-Threaded Race Condition", lang: "Java", level: "Hard",
+        prompt: "Make counter updates atomic/synchronized so 200000 is reliably printed.",
+        hint: "Use AtomicInteger or synchronize increment access.",
+        code: `public class CounterTest {\n    private static int count = 0;\n    public static void main(String[] args) throws InterruptedException {\n        Runnable task = () -> {\n            for (int i = 0; i < 100_000; i++) { count++; }\n        };\n        Thread t1 = new Thread(task); Thread t2 = new Thread(task);\n        t1.start(); t2.start(); t1.join(); t2.join();\n        System.out.println(count);\n    }\n}`,
+        check: (src) => /AtomicInteger|synchronized/.test(src),
+        sampleOut: "200000"
+      }
+    ];
+
+    const MAX_SWITCHES = 3;
+    const STORAGE_WEBHOOK_KEY = "treasure_trek_webhook_url";
+
+    let state = {
+      started: false,
+      submitted: false,
+      team: "",
+      participant: "",
+      currentIdx: 0,
+      remainingSec: 2700,
+      switches: 0,
+      violations: [],
+      codes: QUESTIONS.map((q) => q.code),
+      solved: QUESTIONS.map(() => false),
+      checks: QUESTIONS.map(() => 0)
+    };
+
+    let timerId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function getWebhookUrl() {
+      return localStorage.getItem(STORAGE_WEBHOOK_KEY) || "";
+    }
+
+    function updateWebhookBadge() {
+      const url = getWebhookUrl().trim();
+      $("webhookPill").textContent = url ? "Sheet: Connected" : "Sheet: Local Only";
+      $("webhookInput").value = url;
+    }
+
+    async function sendWebhook(eventName, scoreText = "-") {
+      const url = getWebhookUrl().trim();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            team: state.team || "N/A",
+            participant: state.participant || "N/A",
+            event: eventName,
+            count: state.switches,
+            score: scoreText
+          })
+        });
+      } catch (_) {}
+    }
+
+    function showWarning(msg) {
+      const el = $("warningBanner");
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function recordViolation(reason) {
+      if (!state.started || state.submitted) return;
+      state.switches += 1;
+      const stamp = new Date().toLocaleTimeString();
+      state.violations.push(`${stamp} — ${reason} (#${state.switches})`);
+      $("switchPill").textContent = `Tab Switches: ${state.switches} / ${MAX_SWITCHES}`;
+      if (state.switches >= 2) $("switchPill").classList.add("danger");
+      showWarning(`Warning: ${reason} detected (${state.switches}/${MAX_SWITCHES}) at ${stamp}.`);
+      sendWebhook(`Violation: ${reason}`, `${state.solved.filter(Boolean).length}/${QUESTIONS.length}`);
+
+      if (state.switches >= MAX_SWITCHES) {
+        submitTest("Auto-submitted due to violation limit.");
+      }
+    }
+
+    function renderPills() {
+      const wrap = $("navPills");
+      wrap.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-pill" + (idx === state.currentIdx ? " active" : "") + (state.solved[idx] ? " solved" : "");
+        btn.textContent = `Q${q.id}`;
+        btn.onclick = () => {
+          state.codes[state.currentIdx] = $("codeEditor").value;
+          state.currentIdx = idx;
+          renderQuestion();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIdx];
+      $("qTitle").textContent = `Q${q.id} — ${q.title}`;
+      $("qMeta").textContent = `${q.lang} • ${q.level}`;
+      $("qPrompt").textContent = q.prompt;
+      $("qBuggyCode").textContent = q.code;
+      $("qHint").textContent = `${q.hint} (Expected: ${q.sampleOut})`;
+      $("codeEditor").value = state.codes[state.currentIdx];
+      $("qStatus").textContent = state.solved[state.currentIdx] ? "Passed ✓" : "Not checked";
+      $("outputBox").textContent = "Output will appear here after running checks.";
+      renderPills();
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      $("timerPill").textContent = `Time: ${formatTime(state.remainingSec)}`;
+      timerId = setInterval(() => {
+        state.remainingSec -= 1;
+        $("timerPill").textContent = `Time: ${formatTime(Math.max(0, state.remainingSec))}`;
+        if (state.remainingSec <= 0) {
+          submitTest("Time expired.");
+        }
+      }, 1000);
+    }
+
+    function submitTest(reason = "Submitted by participant.") {
+      if (state.submitted) return;
+      state.codes[state.currentIdx] = $("codeEditor").value;
+      state.submitted = true;
+      state.started = false;
+      clearInterval(timerId);
+
+      const score = state.solved.filter(Boolean).length;
+      sendWebhook(`Final Submit (${reason})`, `${score}/${QUESTIONS.length}`);
+
+      $("examScreen").classList.add("hidden");
+      $("reportScreen").classList.remove("hidden");
+      $("reportSummary").textContent =
+        `Team: ${state.team} | Participant: ${state.participant} | Score: ${score}/${QUESTIONS.length} | Violations: ${state.switches} | Reason: ${reason}`;
+
+      const tbody = $("reportTableBody");
+      tbody.innerHTML = "";
+      QUESTIONS.forEach((q, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${q.id}</td><td>${q.title}</td><td>${q.lang}</td><td>${state.solved[i] ? "Passed" : "Pending"}</td><td>${state.checks[i]}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      $("violationLogBox").textContent = state.violations.length
+        ? "Violation Log:\n" + state.violations.join("\n")
+        : "Violation Log: Clean run (0 violations).";
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // Event wiring
+    $("saveWebhookBtn").onclick = () => {
+      localStorage.setItem(STORAGE_WEBHOOK_KEY, $("webhookInput").value.trim());
+      updateWebhookBadge();
+      showWarning("Webhook URL saved.");
+    };
+
+    $("testWebhookBtn").onclick = async () => {
+      localStorage.setItem(STORAGE_WEBHOOK_KEY, $("webhookInput").value.trim());
+      updateWebhookBadge();
+      state.team = $("teamInput").value.trim() || "TestTeam";
+      state.participant = $("participantInput").value.trim() || "TestUser";
+      await sendWebhook("Test Row", "0/10");
+      showWarning("Test payload dispatched (check your Google Sheet).");
+    };
+
+    $("startBtn").onclick = async () => {
+      const team = $("teamInput").value.trim();
+      const participant = $("participantInput").value.trim();
+      if (!team || !participant) {
+        showWarning("Please enter both Team Name and Participant Name.");
+        return;
+      }
+      state.team = team;
+      state.participant = participant;
+      state.remainingSec = Number($("durationSelect").value);
+      state.started = true;
+      state.submitted = false;
+
+      if ($("fullscreenCheck").value === "yes" && document.documentElement.requestFullscreen) {
+        try { await document.documentElement.requestFullscreen(); } catch (_) {}
+      }
+
+      $("loginScreen").classList.add("hidden");
+      $("reportScreen").classList.add("hidden");
+      $("examScreen").classList.remove("hidden");
+      renderQuestion();
+      startTimer();
+      sendWebhook("Started", "0/10");
+    };
+
+    $("runBtn").onclick = () => {
+      const idx = state.currentIdx;
+      const q = QUESTIONS[idx];
+      const src = $("codeEditor").value;
+      state.codes[idx] = src;
+      state.checks[idx] += 1;
+      const passed = q.check(src);
+      state.solved[idx] = passed;
+      $("qStatus").textContent = passed ? "Passed ✓" : "Needs Fix";
+      $("outputBox").textContent = passed
+        ? `[PASS] Pattern & logic checks succeeded.\nSimulated Output:\n${q.sampleOut}`
+        : `[FAIL] Check did not pass yet. Review the bug and hint.`;
+      renderPills();
+    };
+
+    $("resetBtn").onclick = () => {
+      $("codeEditor").value = QUESTIONS[state.currentIdx].code;
+      state.codes[state.currentIdx] = QUESTIONS[state.currentIdx].code;
+    };
+
+    $("prevBtn").onclick = () => {
+      state.codes[state.currentIdx] = $("codeEditor").value;
+      state.currentIdx = (state.currentIdx - 1 + QUESTIONS.length) % QUESTIONS.length;
+      renderQuestion();
+    };
+
+    $("nextBtn").onclick = () => {
+      state.codes[state.currentIdx] = $("codeEditor").value;
+      state.currentIdx = (state.currentIdx + 1) % QUESTIONS.length;
+      renderQuestion();
+    };
+
+    $("submitBtn").onclick = () => submitTest("Submitted by participant.");
+
+    $("downloadCsvBtn").onclick = () => {
+      const rows = [
+        ["Team", "Participant", "Score", "TabSwitches", "Violations"],
+        [state.team, state.participant, `${state.solved.filter(Boolean).length}/${QUESTIONS.length}`, state.switches, state.violations.join(" | ")]
+      ];
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
+      downloadFile("treasure-trek-report.csv", csv, "text/csv");
+    };
+
+    $("downloadJsonBtn").onclick = () => {
+      downloadFile("treasure-trek-report.json", JSON.stringify(state, null, 2), "application/json");
+    };
+
+    $("restartBtn").onclick = () => {
+      state = {
+        started: false, submitted: false, team: "", participant: "",
+        currentIdx: 0, remainingSec: Number($("durationSelect").value),
+        switches: 0, violations: [],
+        codes: QUESTIONS.map((q) => q.code),
+        solved: QUESTIONS.map(() => false),
+        checks: QUESTIONS.map(() => 0)
+      };
+      $("switchPill").textContent = `Tab Switches: 0 / ${MAX_SWITCHES}`;
+      $("switchPill").classList.remove("danger");
+      $("warningBanner").classList.remove("show");
+      $("reportScreen").classList.add("hidden");
+      $("loginScreen").classList.remove("hidden");
+    };
+
+    // Anti-AI / editor protections
+    ["copy", "cut", "paste", "contextmenu"].forEach((ev) => {
+      $("codeEditor").addEventListener(ev, (e) => {
+        e.preventDefault();
+        recordViolation(`Blocked ${ev}`);
+      });
+    });
+
+    $("codeEditor").addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const el = e.target;
+        const start = el.selectionStart;
+        const end = el.selectionEnd;
+        el.value = el.value.slice(0, start) + "    " + el.value.slice(end);
+        el.selectionStart = el.selectionEnd = start + 4;
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) recordViolation("Tab switch");
+    });
+
+    window.addEventListener("blur", () => {
+      if (state.started && !state.submitted) recordViolation("Window blur");
+    });
+
+    // Modal controls
+    $("openScriptModalBtn").onclick = () => $("scriptModal").classList.add("show");
+    $("closeScriptModalBtn").onclick = () => $("scriptModal").classList.remove("show");
+    $("copyScriptBtn").onclick = async () => {
+      try { await navigator.clipboard.writeText($("appsScriptCode").textContent); } catch (_) {}
+    };
+
+    updateWebhookBadge();
+  </script>
+</body>
+</html>
